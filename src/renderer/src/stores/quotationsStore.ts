@@ -10,6 +10,7 @@ type QuotationsUiState = {
   dateTo: string
   amountMin: string
   amountMax: string
+  salesPerson: string
   setSearch: (search: string) => void
   setCustomerId: (customerId: number | '') => void
   setStatus: (status: QuotationStatus | '') => void
@@ -17,6 +18,7 @@ type QuotationsUiState = {
   setDateTo: (dateTo: string) => void
   setAmountMin: (amountMin: string) => void
   setAmountMax: (amountMax: string) => void
+  setSalesPerson: (salesPerson: string) => void
   resetFilters: () => void
   toFilters: () => QuotationListFilters
 }
@@ -28,7 +30,8 @@ const empty = {
   dateFrom: '',
   dateTo: '',
   amountMin: '',
-  amountMax: ''
+  amountMax: '',
+  salesPerson: ''
 }
 
 function parseOptionalNumber(value: string): number | null {
@@ -46,6 +49,7 @@ export const useQuotationsStore = create<QuotationsUiState>((set, get) => ({
   setDateTo: (dateTo) => set({ dateTo }),
   setAmountMin: (amountMin) => set({ amountMin }),
   setAmountMax: (amountMax) => set({ amountMax }),
+  setSalesPerson: (salesPerson) => set({ salesPerson }),
   resetFilters: () => set({ ...empty }),
   toFilters: () => {
     const state = get()
@@ -56,7 +60,8 @@ export const useQuotationsStore = create<QuotationsUiState>((set, get) => ({
       dateFrom: state.dateFrom || undefined,
       dateTo: state.dateTo || undefined,
       amountMin: parseOptionalNumber(state.amountMin),
-      amountMax: parseOptionalNumber(state.amountMax)
+      amountMax: parseOptionalNumber(state.amountMax),
+      salesPerson: state.salesPerson.trim() || undefined
     }
   }
 }))

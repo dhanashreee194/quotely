@@ -633,12 +633,11 @@
 }
 
 .qd-tail {
-  break-inside: avoid;
-  page-break-inside: avoid;
+  /* Keep summary and billing terms in normal flow so they follow the item table. */
 }
 
 .qd-summary {
-  width: 320px;
+  width: 360px;
   margin-left: auto;
   margin-bottom: 16px;
   page-break-inside: avoid;
@@ -649,10 +648,48 @@
 .qd-summary-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   padding: 4px 0;
   border-bottom: 1px solid var(--qd-line);
   font-size: 10pt;
+}
+
+.qd-summary-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.qd-summary-icon-slot {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qd-summary-label-text {
+  min-width: 0;
+}
+
+.qd-summary-icon {
+  display: block;
+  height: 20px;
+  width: auto;
+  max-width: 22px;
+  object-fit: contain;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.qd-summary-amount {
+  flex: 0 0 auto;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .qd-summary-row.total {
@@ -824,7 +861,7 @@
     margin: 0;
     padding: 0;
     box-shadow: none;
-    overflow: hidden;
+    overflow: visible;
     background: transparent;
   }
 
@@ -866,16 +903,8 @@
   .qd-category-row {
     break-after: avoid;
     page-break-after: avoid;
-  }
-
-  .qd-category-break {
-    break-before: page;
-    page-break-before: always;
-  }
-
-  .qd-category-break + tr {
-    break-before: avoid;
-    page-break-before: avoid;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .qd-table thead {
@@ -883,6 +912,14 @@
   }
 
   .qd-table tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .qd-summary,
+  .qd-billing-terms,
+  .qd-footer {
+    break-inside: avoid;
     page-break-inside: avoid;
   }
 }

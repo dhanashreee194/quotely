@@ -325,6 +325,8 @@ export type Quotation = {
 export type QuotationListItem = Quotation & {
   customerName: string | null
   templateName: string | null
+  salesExecutive: string | null
+  designerName: string | null
 }
 
 export type QuotationInput = {

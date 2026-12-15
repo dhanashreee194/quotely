@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
+import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
@@ -34,6 +35,16 @@ import { useQuotationsStore } from '../stores/quotationsStore'
 
 const SEARCH_DEBOUNCE_MS = 300
 
+const wrapCellSx = { maxWidth: 140, whiteSpace: 'normal', overflowWrap: 'anywhere' as const }
+
+function salesPersonLabel(row: QuotationListItem): string {
+  const executive = row.salesExecutive?.trim()
+  if (executive && executive !== '—') return executive
+  const designer = row.designerName?.trim()
+  if (designer && designer !== '—') return designer
+  return '—'
+}
+
 /** UXPin-style pipeline chips mapped onto Quotely statuses. */
 const STATUS_PIPELINE: Array<{
   label: string
@@ -60,6 +71,7 @@ export default function QuotationsPage(): React.JSX.Element {
     dateTo,
     amountMin,
     amountMax,
+    salesPerson,
     setSearch,
     setCustomerId,
     setStatus,
@@ -67,15 +79,18 @@ export default function QuotationsPage(): React.JSX.Element {
     setDateTo,
     setAmountMin,
     setAmountMax,
+    setSalesPerson,
     resetFilters,
     toFilters
   } = useQuotationsStore()
 
   const [rows, setRows] = useState<QuotationListItem[]>([])
   const [customers, setCustomers] = useState<Customer[]>([])
+  const [salesPersons, setSalesPersons] = useState<string[]>([])
   const [error, setError] = useState('')
   const [showBin, setShowBin] = useState(false)
   const [debouncedSearch, setDebouncedSearch] = useState(search)
+  const [debouncedSalesPerson, setDebouncedSalesPerson] = useState(salesPerson)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search), SEARCH_DEBOUNCE_MS)
@@ -83,20 +98,41 @@ export default function QuotationsPage(): React.JSX.Element {
   }, [search])
 
   useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSalesPerson(salesPerson), SEARCH_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [salesPerson])
+
+  useEffect(() => {
     void window.api.customers.list().then(setCustomers).catch(() => setCustomers([]))
+    void window.api.quotations
+      .listSalesPersons()
+      .then(setSalesPersons)
+      .catch(() => setSalesPersons([]))
   }, [])
 
   const load = useCallback(async (): Promise<void> => {
     try {
       const filters = toFilters()
       filters.search = debouncedSearch.trim() || undefined
+      filters.salesPerson = debouncedSalesPerson.trim() || undefined
       filters.bin = showBin
       setRows(await window.api.quotations.list(filters))
       setError('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load quotations')
     }
-  }, [debouncedSearch, toFilters, customerId, status, dateFrom, dateTo, amountMin, amountMax, showBin])
+  }, [
+    debouncedSearch,
+    debouncedSalesPerson,
+    toFilters,
+    customerId,
+    status,
+    dateFrom,
+    dateTo,
+    amountMin,
+    amountMax,
+    showBin
+  ])
 
   useEffect(() => {
     void load()
@@ -248,6 +284,21 @@ export default function QuotationsPage(): React.JSX.Element {
               onChange={(event) => setAmountMax(event.target.value)}
               sx={filterFieldSx}
             />
+            <Autocomplete
+              freeSolo
+              options={salesPersons}
+              value={salesPerson}
+              onInputChange={(_event, value) => setSalesPerson(value)}
+              filterOptions={(options, state) => {
+                const query = state.inputValue.trim().toLowerCase()
+                if (!query) return options
+                return options.filter((option) => option.toLowerCase().includes(query))
+              }}
+              renderInput={(params) => (
+                <TextField {...params} size="small" label="Sales person" />
+              )}
+              sx={filterFieldSx}
+            />
             <Button onClick={resetFilters} sx={{ alignSelf: 'center' }}>
               Clear
             </Button>
@@ -258,12 +309,13 @@ export default function QuotationsPage(): React.JSX.Element {
       {error && <Alert severity="error">{error}</Alert>}
 
       <TableContainer sx={{ overflowX: 'auto', width: '100%' }}>
-        <Table size="small" sx={{ minWidth: showSecondaryCols ? 960 : 720 }}>
+        <Table size="small" sx={{ minWidth: showSecondaryCols ? 1040 : 800 }}>
           <TableHead>
             <TableRow>
               <TableCell>Number</TableCell>
               <TableCell>Date</TableCell>
               <TableCell>Customer</TableCell>
+              <TableCell>Sales person</TableCell>
               {showSecondaryCols && <TableCell>Template</TableCell>}
               <TableCell>Status</TableCell>
               <TableCell align="right">Grand total</TableCell>
@@ -273,7 +325,7 @@ export default function QuotationsPage(): React.JSX.Element {
           <TableBody>
             {rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={showSecondaryCols ? 7 : 6}>
+                <TableCell colSpan={showSecondaryCols ? 8 : 7}>
                   <Typography color="text.secondary">
                     {showBin
                       ? 'No deleted quotations to restore.'
@@ -293,7 +345,8 @@ export default function QuotationsPage(): React.JSX.Element {
                   </Stack>
                 </TableCell>
                 <TableCell>{row.date.slice(0, 10)}</TableCell>
-                <TableCell>{row.customerName ?? '—'}</TableCell>
+                <TableCell sx={wrapCellSx}>{row.customerName ?? '—'}</TableCell>
+                <TableCell sx={wrapCellSx}>{salesPersonLabel(row)}</TableCell>
                 {showSecondaryCols && <TableCell>{row.templateName ?? '—'}</TableCell>}
                 <TableCell>
                   <TextField

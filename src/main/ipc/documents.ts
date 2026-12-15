@@ -9,7 +9,9 @@ import {
   BANK_QR_RELATIVE,
   DOCUMENT_QRS,
   HEADER_BRAND_RELATIVE,
+  INSTALLATION_ICON_RELATIVE,
   LETTERHEAD_RELATIVE,
+  TRANSPORT_ICON_RELATIVE,
   readAssetDataUrl
 } from '../assets'
 import { getDatabase } from '../db'
@@ -24,6 +26,14 @@ import { customers, itemColumnDefinitions, products, termsTemplates } from '../d
 import { getCompanyProfile } from './company'
 import { getQuotationTemplateBundle } from './quotationTemplates'
 import { getQuotation } from './quotations'
+import {
+  SILEX_LETTERHEAD_ADDRESS_LINE_1,
+  SILEX_LETTERHEAD_ADDRESS_LINE_2,
+  SILEX_LETTERHEAD_NAME,
+  SILEX_LETTERHEAD_TAGLINE,
+  SILEX_LETTERHEAD_WEBSITE_HREF,
+  SILEX_LETTERHEAD_WEBSITE_LABEL
+} from '../../shared/letterhead'
 
 function formatCustomValue(raw: string | null, type: string): string {
   if (raw == null || raw === '') return '—'
@@ -162,7 +172,9 @@ export async function getQuotationDocumentModel(
       const dataUrl = readAssetDataUrl(qr.relative)
       return dataUrl ? [{ label: qr.label, dataUrl }] : []
     }),
-    assetDataUrls
+    assetDataUrls,
+    installationIconDataUrl: readAssetDataUrl(INSTALLATION_ICON_RELATIVE),
+    transportIconDataUrl: readAssetDataUrl(TRANSPORT_ICON_RELATIVE)
   }
 }
 
@@ -231,17 +243,17 @@ function buildPdfHeaderTemplate(logoDataUrl: string | null): string {
   const magenta = '#8c2f7c'
   const logo = logoDataUrl
     ? `<img src="${logoDataUrl}" style="display:block;height:58px;width:auto;max-width:100%;" />`
-    : `<div style="font-size:16pt;font-weight:800;color:${magenta};">SILEX KITCHEN</div>`
+    : `<div style="font-size:16pt;font-weight:800;color:${magenta};">${SILEX_LETTERHEAD_NAME}</div>`
   return `<div style="width:100%;box-sizing:border-box;padding:0 10mm;margin:0;font-family:Arial,'Helvetica Neue',sans-serif;-webkit-print-color-adjust:exact;">
 <table style="width:100%;border-collapse:collapse;table-layout:fixed;" cellpadding="0" cellspacing="0"><tr>
 <td style="width:47%;vertical-align:top;padding:0 12px 0 0;">${logo}
-<div style="margin-top:8px;font-size:7.5pt;font-weight:700;color:#333;white-space:nowrap;">MODULAR KITCHEN | MODULAR FURNITURE | OFFICE FURNITURE</div></td>
+<div style="margin-top:8px;font-size:7.5pt;font-weight:700;color:#333;white-space:nowrap;">${SILEX_LETTERHEAD_TAGLINE}</div></td>
 <td style="width:10px;padding:2px 0;"><div style="width:1.5px;height:72px;margin:0 auto;background:#c9a0c4;"></div></td>
 <td style="width:52%;vertical-align:middle;padding:0 0 0 12px;">
-<div style="font-size:16pt;font-weight:800;color:${magenta};letter-spacing:0.02em;line-height:1.1;margin-bottom:4px;">SILEX KITCHEN</div>
-<div style="font-size:8pt;font-weight:700;color:#111;line-height:1.35;">SHOWROOM –DHARMBHAKTI COMPLEX, OPP, BURKULE LAWNS</div>
-<div style="font-size:8pt;font-weight:700;color:#111;line-height:1.35;">AMBAD LINK ROAD,NEAR SYMBIOSIS COLLEGE,NASHIK422009</div>
-<div style="margin-top:3px;font-size:9pt;font-weight:600;color:#0563c1;text-decoration:underline;">admin@silexkitchen.com</div></td>
+<div style="font-size:16pt;font-weight:800;color:${magenta};letter-spacing:0.02em;line-height:1.1;margin-bottom:4px;">${SILEX_LETTERHEAD_NAME}</div>
+<div style="font-size:7.5pt;font-weight:700;color:#111;line-height:1.3;">${SILEX_LETTERHEAD_ADDRESS_LINE_1}</div>
+<div style="font-size:7.5pt;font-weight:700;color:#111;line-height:1.3;">${SILEX_LETTERHEAD_ADDRESS_LINE_2}</div>
+<a href="${SILEX_LETTERHEAD_WEBSITE_HREF}" style="display:inline-block;margin-top:3px;font-size:9pt;font-weight:600;color:#0563c1;text-decoration:underline;">${SILEX_LETTERHEAD_WEBSITE_LABEL}</a></td>
 </tr></table>
 <div style="border-top:2.5px solid ${magenta};margin:10px 0 0;"></div>
 </div>`

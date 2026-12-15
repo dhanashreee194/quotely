@@ -83,6 +83,7 @@ import {
   finalizeQuotation,
   getQuotation,
   listQuotations,
+  listSalesPersons,
   removeQuotation,
   restoreQuotation,
   reviseQuotation,
@@ -222,6 +223,7 @@ export function registerIpcHandlers(): void {
     IpcChannels.quotationsList,
     (_event, filters?: QuotationListFilters | string) => listQuotations(filters)
   )
+  ipcMain.handle(IpcChannels.quotationsListSalesPersons, () => listSalesPersons())
   ipcMain.handle(IpcChannels.quotationsGet, (_event, id: number) => getQuotation(id))
   ipcMain.handle(IpcChannels.quotationsCreate, (_event, data: QuotationInput) => createQuotation(data))
   ipcMain.handle(IpcChannels.quotationsUpdate, (_event, id: number, data: QuotationInput) =>

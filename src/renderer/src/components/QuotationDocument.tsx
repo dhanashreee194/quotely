@@ -50,6 +50,21 @@ function formatDate(iso: string): string {
   return `${d}/${m}/${y}`
 }
 
+function isTransportChargeName(name: string): boolean {
+  return /transport/i.test(name)
+}
+
+function summaryLabel(text: React.ReactNode, iconSrc?: string | null): React.JSX.Element {
+  return (
+    <span className="qd-summary-label">
+      <span className="qd-summary-icon-slot">
+        {iconSrc ? <img className="qd-summary-icon" src={iconSrc} alt="" /> : null}
+      </span>
+      <span className="qd-summary-label-text">{text}</span>
+    </span>
+  )
+}
+
 function fieldMap(fields: PrintField[]): Map<string, string> {
   return new Map(fields.map((field) => [field.fieldKey, field.value]))
 }
@@ -187,7 +202,9 @@ export default function QuotationDocument({ model }: Props): React.JSX.Element {
     signatureDataUrl,
     headerBrandDataUrl,
     documentQrs,
-    assetDataUrls
+    assetDataUrls,
+    installationIconDataUrl,
+    transportIconDataUrl
   } = model
   const currency = quotation.currency || 'INR'
   const assets = assetDataUrls ?? {}
@@ -449,13 +466,7 @@ export default function QuotationDocument({ model }: Props): React.JSX.Element {
             ) : (
               groups.map((group) => (
                 <Fragment key={group.category}>
-                  <tr
-                    className={
-                      /CABINET/i.test(displayCategory(group.category, baseMaterial, finish))
-                        ? 'qd-category-row qd-category-break'
-                        : 'qd-category-row'
-                    }
-                  >
+                  <tr className="qd-category-row">
                     <td colSpan={Math.min(4, colSpan)}>
                       {headerOverrides?.[`category:${group.category}`] ??
                         displayCategory(group.category, baseMaterial, finish)}
@@ -484,39 +495,53 @@ export default function QuotationDocument({ model }: Props): React.JSX.Element {
         <div className="qd-tail">
           <div className="qd-summary">
             <div className="qd-summary-row">
-              <span>Subtotal</span>
-              <span>{formatMoney(quotation.subtotal, currency)}</span>
+              {summaryLabel('Subtotal')}
+              <span className="qd-summary-amount">{formatMoney(quotation.subtotal, currency)}</span>
             </div>
             {quotation.discountTotal > 0 && (
               <div className="qd-summary-row">
-                <span>
-                  Less discount
-                  {quotation.subtotal > 0
-                    ? ` (${formatPlain((quotation.discountTotal / quotation.subtotal) * 100)}%)`
-                    : ''}
+                {summaryLabel(
+                  <>
+                    Less discount
+                    {quotation.subtotal > 0
+                      ? ` (${formatPlain((quotation.discountTotal / quotation.subtotal) * 100)}%)`
+                      : ''}
+                  </>
+                )}
+                <span className="qd-summary-amount">
+                  −{formatMoney(quotation.discountTotal, currency)}
                 </span>
-                <span>−{formatMoney(quotation.discountTotal, currency)}</span>
               </div>
             )}
             <div className="qd-summary-row">
-              <span>
-                Installation charges
-                {storedInstallation ? '' : ` (${formatPlain(plySqft)} shutter sq.ft × ${INSTALLATION_RATE_PER_SQFT})`}
-              </span>
-              <span>{formatMoney(installationAmount, currency)}</span>
+              {summaryLabel(
+                <>
+                  Installation charges
+                  {storedInstallation
+                    ? ''
+                    : ` (${formatPlain(plySqft)} shutter sq.ft × ${INSTALLATION_RATE_PER_SQFT})`}
+                </>,
+                installationIconDataUrl
+              )}
+              <span className="qd-summary-amount">{formatMoney(installationAmount, currency)}</span>
             </div>
             {otherCharges.map((charge) => (
               <div className="qd-summary-row" key={charge.id}>
-                <span>
-                  {charge.name}
-                  {charge.type === 'percentage' ? ` (${formatPlain(charge.value)}%)` : ''}
-                </span>
-                <span>{formatMoney(charge.amount, currency)}</span>
+                {summaryLabel(
+                  <>
+                    {charge.name}
+                    {charge.type === 'percentage' ? ` (${formatPlain(charge.value)}%)` : ''}
+                  </>,
+                  isTransportChargeName(charge.name) ? transportIconDataUrl : null
+                )}
+                <span className="qd-summary-amount">{formatMoney(charge.amount, currency)}</span>
               </div>
             ))}
             <div className="qd-summary-row total">
-              <span>Total Amount</span>
-              <span>{formatMoney(displayedGrandTotal, currency)}</span>
+              {summaryLabel('Total Amount')}
+              <span className="qd-summary-amount">
+                {formatMoney(displayedGrandTotal, currency)}
+              </span>
             </div>
           </div>
 

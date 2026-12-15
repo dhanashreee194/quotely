@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNotNull, isNull, like, lte, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, like, lte, sql, type SQL } from 'drizzle-orm'
 import { calculateQuotationTotals } from '../../shared/calc'
 import type { QuotationListFilters } from '../../shared/dataManagement'
 import { isReservedQuotationFieldKey } from '../../shared/metadata'
@@ -33,6 +33,87 @@ function assertQuotationId(id: number): void {
   if (!Number.isInteger(id) || id <= 0) {
     throw new Error('Invalid quotation')
   }
+}
+
+const SALES_PERSON_FIELD_KEYS = ['salesExecutive', 'designerName'] as const
+
+type SalesRepFields = {
+  salesExecutive: string | null
+  designerName: string | null
+}
+
+function emptySalesName(value: string | null | undefined): boolean {
+  const trimmed = value?.trim() ?? ''
+  return !trimmed || trimmed === '—'
+}
+
+function likeContainsPattern(query: string): string {
+  return `%${query.toLowerCase().replace(/[%_]/g, '')}%`
+}
+
+export function loadSalesRepFields(quotationIds: number[]): Map<number, SalesRepFields> {
+  const byId = new Map<number, SalesRepFields>()
+  if (quotationIds.length === 0) return byId
+
+  const db = getDatabase()
+  const rows = db
+    .select({
+      quotationId: quotationCustomValues.quotationId,
+      fieldKey: customFieldDefinitions.fieldKey,
+      value: quotationCustomValues.value
+    })
+    .from(quotationCustomValues)
+    .innerJoin(
+      customFieldDefinitions,
+      eq(quotationCustomValues.fieldDefinitionId, customFieldDefinitions.id)
+    )
+    .where(
+      and(
+        inArray(quotationCustomValues.quotationId, quotationIds),
+        inArray(customFieldDefinitions.fieldKey, [...SALES_PERSON_FIELD_KEYS])
+      )
+    )
+    .all()
+
+  for (const id of quotationIds) {
+    byId.set(id, { salesExecutive: null, designerName: null })
+  }
+  for (const row of rows) {
+    const current = byId.get(row.quotationId) ?? { salesExecutive: null, designerName: null }
+    const value = row.value?.trim() || null
+    if (row.fieldKey === 'salesExecutive') current.salesExecutive = value
+    if (row.fieldKey === 'designerName') current.designerName = value
+    byId.set(row.quotationId, current)
+  }
+  return byId
+}
+
+export async function listSalesPersons(): Promise<string[]> {
+  const db = getDatabase()
+  const rows = db
+    .select({ value: quotationCustomValues.value })
+    .from(quotationCustomValues)
+    .innerJoin(
+      customFieldDefinitions,
+      eq(quotationCustomValues.fieldDefinitionId, customFieldDefinitions.id)
+    )
+    .innerJoin(quotations, eq(quotationCustomValues.quotationId, quotations.id))
+    .where(
+      and(
+        inArray(customFieldDefinitions.fieldKey, [...SALES_PERSON_FIELD_KEYS]),
+        isNull(quotations.deletedAt)
+      )
+    )
+    .all()
+
+  const unique = new Map<string, string>()
+  for (const row of rows) {
+    if (emptySalesName(row.value)) continue
+    const trimmed = row.value!.trim()
+    const key = trimmed.toLowerCase()
+    if (!unique.has(key)) unique.set(key, trimmed)
+  }
+  return [...unique.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
 }
 
 function emptyToNull(value?: string | null): string | null {
@@ -282,6 +363,22 @@ export async function listQuotations(
   if (normalized.amountMax != null && Number.isFinite(normalized.amountMax)) {
     conditions.push(lte(quotations.grandTotal, normalized.amountMax))
   }
+  const salesPersonQuery = normalized.salesPerson?.trim()
+  if (salesPersonQuery) {
+    const pattern = likeContainsPattern(salesPersonQuery)
+    conditions.push(
+      sql`exists (
+        select 1
+        from quotation_custom_value cv
+        inner join custom_field_definition def on def.id = cv.field_definition_id
+        where cv.quotation_id = ${quotations.id}
+          and def.field_key in ('salesExecutive', 'designerName')
+          and lower(trim(coalesce(cv.value, ''))) like ${pattern}
+          and trim(coalesce(cv.value, '')) != ''
+          and trim(cv.value) != '—'
+      )`
+    )
+  }
   conditions.push(normalized.bin ? isNotNull(quotations.deletedAt) : isNull(quotations.deletedAt))
 
   const base = db
@@ -299,11 +396,17 @@ export async function listQuotations(
       ? base.where(and(...conditions)).orderBy(desc(quotations.updatedAt)).all()
       : base.orderBy(desc(quotations.updatedAt)).all()
 
-  return rows.map((row) => ({
-    ...row.quotation,
-    customerName: row.customerName,
-    templateName: row.templateName
-  }))
+  const salesByQuote = loadSalesRepFields(rows.map((row) => row.quotation.id))
+  return rows.map((row) => {
+    const sales = salesByQuote.get(row.quotation.id)
+    return {
+      ...row.quotation,
+      customerName: row.customerName,
+      templateName: row.templateName,
+      salesExecutive: sales?.salesExecutive ?? null,
+      designerName: sales?.designerName ?? null
+    }
+  })
 }
 
 export async function getQuotation(id: number): Promise<QuotationBundle | null> {

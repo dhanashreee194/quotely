@@ -38,6 +38,10 @@ export type QuotationDocumentModel = {
   documentQrs: Array<{ label: string; dataUrl: string }>
   /** Relative asset path → data URL for line-item / product images. */
   assetDataUrls: Record<string, string>
+  /** Data URL for the drill icon next to Installation charges. */
+  installationIconDataUrl: string | null
+  /** Data URL for the tempo icon next to Transportation Charges. */
+  transportIconDataUrl: string | null
 }
 
 export function sanitizeFilenamePart(value: string): string {

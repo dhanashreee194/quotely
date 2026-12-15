@@ -43,6 +43,8 @@ import telescopicChannelAsset from '../../resources/kitchen/telescopic-channel.p
 import quadroChannelAsset from '../../resources/kitchen/quadro-channel.jpeg?asset'
 import topEdgeSquareAsset from '../../resources/kitchen/top-edge-square.jpg?asset'
 import topEdgeCurveAsset from '../../resources/kitchen/top-edge-curve.jpg?asset'
+import installationDrillAsset from '../../resources/icons/installation-drill.png?asset'
+import transportTempoAsset from '../../resources/icons/transport-tempo.png?asset'
 import type { AssetKind } from '../shared/types'
 import { getDatabase } from './db'
 import { seedDemoCompanyProfile } from './db/seed'
@@ -82,6 +84,7 @@ export function ensureAssetsDir(): string {
   mkdirSync(join(root, 'products'), { recursive: true })
   mkdirSync(join(root, 'products', 'kitchen'), { recursive: true })
   mkdirSync(join(root, 'branding'), { recursive: true })
+  mkdirSync(join(root, 'icons'), { recursive: true })
   return root
 }
 
@@ -93,6 +96,10 @@ export const HEADER_BRAND_RELATIVE = 'branding/silex-logo.jpeg'
 
 /** Relative asset path of the bank/payment QR code shown next to bank details. */
 export const BANK_QR_RELATIVE = 'branding/bank-qr.jpeg'
+
+/** Icons printed beside costing-summary labels (embedded as data URLs in the PDF). */
+export const INSTALLATION_ICON_RELATIVE = 'icons/installation-drill.png'
+export const TRANSPORT_ICON_RELATIVE = 'icons/transport-tempo.png'
 
 /** QR codes printed at the end of the quotation, below the terms & conditions. */
 export const DOCUMENT_QRS: Array<{ relative: string; source: string; label: string }> = [
@@ -171,6 +178,15 @@ export function installBundledKitchenAssets(): void {
     const destination = resolveAssetPath(qr.relative)
     if (!existsSync(destination)) {
       copyFileSync(qr.source, destination)
+    }
+  }
+  for (const [relative, source] of [
+    [INSTALLATION_ICON_RELATIVE, installationDrillAsset],
+    [TRANSPORT_ICON_RELATIVE, transportTempoAsset]
+  ] as const) {
+    const destination = resolveAssetPath(relative)
+    if (!existsSync(destination) || statSync(source).mtimeMs > statSync(destination).mtimeMs) {
+      copyFileSync(source, destination)
     }
   }
 }

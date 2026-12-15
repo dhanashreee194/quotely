@@ -59,6 +59,7 @@ export const IpcChannels = {
   itemColumnsReorder: 'itemColumns:reorder',
 
   quotationsList: 'quotations:list',
+  quotationsListSalesPersons: 'quotations:listSalesPersons',
   quotationsGet: 'quotations:get',
   quotationsCreate: 'quotations:create',
   quotationsUpdate: 'quotations:update',

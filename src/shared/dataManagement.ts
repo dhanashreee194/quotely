@@ -9,6 +9,8 @@ export type QuotationListFilters = {
   dateTo?: string
   amountMin?: number | null
   amountMax?: number | null
+  /** Matches Sales Executive or Designer custom field values (case-insensitive). */
+  salesPerson?: string
   /** When true, list only quotations in the bin. */
   bin?: boolean
 }

@@ -124,6 +124,7 @@ export type QuotationTemplatesApi = {
 
 export type QuotationsApi = {
   list: (filters?: QuotationListFilters | string) => Promise<QuotationListItem[]>
+  listSalesPersons: () => Promise<string[]>
   get: (id: number) => Promise<QuotationBundle | null>
   create: (data: QuotationInput) => Promise<QuotationBundle>
   update: (id: number, data: QuotationInput) => Promise<QuotationBundle>

@@ -5,6 +5,7 @@ import { buildQuotationCsvFilename } from '../../shared/document'
 import type { CsvExportKind } from '../../shared/dataManagement'
 import { getDatabase } from '../db'
 import { customers, products, quotationItems, quotationTemplates, quotations } from '../db/schema'
+import { loadSalesRepFields } from './quotations'
 
 function escapeCsv(value: unknown): string {
   if (value == null) return ''
@@ -64,11 +65,15 @@ export async function exportCsv(kind: CsvExportKind): Promise<string | null> {
       itemsByQuote.set(item.quotationId, list)
     }
 
+    const salesByQuote = loadSalesRepFields(rows.map((row) => row.quotation.id))
+
     const headers = [
       'quotationNumber',
       'revision',
       'date',
       'customer',
+      'salesExecutive',
+      'designerName',
       'template',
       'status',
       'currency',
@@ -87,11 +92,14 @@ export async function exportCsv(kind: CsvExportKind): Promise<string | null> {
     const csvRows: unknown[][] = []
     for (const row of rows) {
       const items = itemsByQuote.get(row.quotation.id) ?? []
+      const sales = salesByQuote.get(row.quotation.id)
       const quoteCells = [
         row.quotation.quotationNumber,
         row.quotation.revisionNumber,
         row.quotation.date,
         row.customerName,
+        sales?.salesExecutive ?? '',
+        sales?.designerName ?? '',
         row.templateName,
         row.quotation.status,
         row.quotation.currency

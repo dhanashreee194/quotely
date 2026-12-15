@@ -78,6 +78,7 @@ const api: QuotelyApi = {
   },
   quotations: {
     list: (search) => ipcRenderer.invoke(IpcChannels.quotationsList, search),
+    listSalesPersons: () => ipcRenderer.invoke(IpcChannels.quotationsListSalesPersons),
     get: (id) => ipcRenderer.invoke(IpcChannels.quotationsGet, id),
     create: (data) => ipcRenderer.invoke(IpcChannels.quotationsCreate, data),
     update: (id, data) => ipcRenderer.invoke(IpcChannels.quotationsUpdate, id, data),
