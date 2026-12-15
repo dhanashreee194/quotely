@@ -45,18 +45,11 @@ function salesPersonLabel(row: QuotationListItem): string {
   return '—'
 }
 
-/** UXPin-style pipeline chips mapped onto Quotely statuses. */
-const STATUS_PIPELINE: Array<{
-  label: string
-  status: QuotationStatus
-  bg: string
-  color: string
-}> = [
-  { label: 'Open', status: 'Draft', bg: '#F6E27A', color: '#5C4B00' },
-  { label: 'Sent', status: 'Sent', bg: '#F4A261', color: '#5C2E00' },
-  { label: 'Done', status: 'Accepted', bg: '#2E9E5B', color: '#FFFFFF' },
-  { label: 'Rejected', status: 'Rejected', bg: '#E35D6A', color: '#FFFFFF' }
-]
+function statusFilterLabel(status: QuotationStatus): string {
+  if (status === 'Draft') return 'Draft (Open)'
+  if (status === 'Accepted') return 'Accepted (Done)'
+  return status
+}
 
 export default function QuotationsPage(): React.JSX.Element {
   const navigate = useNavigate()
@@ -180,32 +173,6 @@ export default function QuotationsPage(): React.JSX.Element {
         </>
       }
     >
-      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', justifyContent: 'center' }}>
-        {STATUS_PIPELINE.map((tab) => {
-          const active = status === tab.status
-          return (
-            <Button
-              key={tab.label}
-              onClick={() => setStatus(active ? '' : tab.status)}
-              sx={{
-                minWidth: 100,
-                borderRadius: 999,
-                px: 2.5,
-                py: 0.75,
-                fontWeight: 700,
-                bgcolor: tab.bg,
-                color: tab.color,
-                opacity: status && !active ? 0.55 : 1,
-                boxShadow: active ? '0 0 0 2px rgba(27,77,62,0.35)' : 'none',
-                '&:hover': { bgcolor: tab.bg, filter: 'brightness(0.97)' }
-              }}
-            >
-              {tab.label}
-            </Button>
-          )
-        })}
-      </Stack>
-
       <Paper variant="outlined" sx={{ p: 2 }}>
         <Stack spacing={2}>
           <Typography variant="subtitle1">Filters</Typography>
@@ -246,7 +213,7 @@ export default function QuotationsPage(): React.JSX.Element {
               <MenuItem value="">All statuses</MenuItem>
               {QUOTATION_STATUSES.map((item) => (
                 <MenuItem key={item} value={item}>
-                  {item}
+                  {statusFilterLabel(item)}
                 </MenuItem>
               ))}
             </TextField>
