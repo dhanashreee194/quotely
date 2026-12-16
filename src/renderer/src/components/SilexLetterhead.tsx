@@ -2,10 +2,9 @@ import {
   SILEX_LETTERHEAD_ADDRESS_LINE_1,
   SILEX_LETTERHEAD_ADDRESS_LINE_2,
   SILEX_LETTERHEAD_NAME,
-  SILEX_LETTERHEAD_TAGLINE,
-  SILEX_LETTERHEAD_WEBSITE_HREF,
-  SILEX_LETTERHEAD_WEBSITE_LABEL
+  SILEX_LETTERHEAD_TAGLINE
 } from '../../../shared/letterhead'
+import SilexContactDetails from './SilexContactDetails'
 import './SilexLetterhead.css'
 
 type Props = {
@@ -41,16 +40,11 @@ export default function SilexLetterhead({ logoDataUrl, className }: Props): Reac
           </td>
           <td className="silex-letterhead-right">
             <p className="silex-letterhead-name">{SILEX_LETTERHEAD_NAME}</p>
-            <p className="silex-letterhead-address">{SILEX_LETTERHEAD_ADDRESS_LINE_1}</p>
+            <p className="silex-letterhead-address silex-letterhead-address-keep">
+              {SILEX_LETTERHEAD_ADDRESS_LINE_1}
+            </p>
             <p className="silex-letterhead-address">{SILEX_LETTERHEAD_ADDRESS_LINE_2}</p>
-            <a
-              className="silex-letterhead-email"
-              href={SILEX_LETTERHEAD_WEBSITE_HREF}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {SILEX_LETTERHEAD_WEBSITE_LABEL}
-            </a>
+            <SilexContactDetails layout="header" />
           </td>
         </tr>
       </tbody>

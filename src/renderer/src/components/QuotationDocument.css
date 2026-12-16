@@ -100,7 +100,8 @@
   width: 100%;
   border-collapse: collapse;
   margin-top: 8px;
-  page-break-inside: avoid;
+  break-before: avoid;
+  page-break-before: avoid;
 }
 
 .qd-billing-terms td {
@@ -637,9 +638,9 @@
 }
 
 .qd-summary {
-  width: 360px;
+  width: 410px;
   margin-left: auto;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   page-break-inside: avoid;
   border: 1px solid var(--qd-line);
   padding: 6px 10px;
@@ -650,7 +651,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 4px 0;
+  padding: 5px 0;
   border-bottom: 1px solid var(--qd-line);
   font-size: 10pt;
 }
@@ -664,9 +665,9 @@
 }
 
 .qd-summary-icon-slot {
-  flex: 0 0 22px;
-  width: 22px;
-  height: 20px;
+  flex: 0 0 62px;
+  width: 62px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -678,9 +679,9 @@
 
 .qd-summary-icon {
   display: block;
-  height: 20px;
+  height: 36px;
   width: auto;
-  max-width: 22px;
+  max-width: 62px;
   object-fit: contain;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -704,7 +705,6 @@
 
 .qd-terms {
   margin-top: 8px;
-  page-break-inside: avoid;
 }
 
 .qd-terms h2 {
@@ -724,9 +724,23 @@
   margin-bottom: 4px;
 }
 
+.qd-close {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 6px;
+  break-before: avoid;
+  page-break-before: avoid;
+}
+
+.qd-close .qd-notes {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
 .qd-notes {
-  margin: 10px 0;
-  page-break-inside: avoid;
+  margin: 6px 0 0;
 }
 
 .qd-notes h2 {
@@ -736,13 +750,17 @@
   margin: 0 0 6px;
 }
 
-.qd-footer {
-  margin-top: 18px;
-  padding-top: 10px;
-  border-top: 1px solid var(--qd-line);
-  display: flex;
-  justify-content: flex-end;
+.qd-print-letterhead {
+  display: none;
+}
+
+.qd-signature {
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  break-inside: avoid;
   page-break-inside: avoid;
+  break-before: avoid;
+  page-break-before: avoid;
 }
 
 .qd-tnc-bank {
@@ -773,18 +791,18 @@
 }
 
 .qd-signature img {
-  max-width: 140px;
-  max-height: 60px;
+  max-width: 120px;
+  max-height: 56px;
   object-fit: contain;
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .qd-sign-line {
-  margin-top: 28px;
+  margin-top: 2px;
   border-top: 1px solid var(--qd-ink);
-  width: 180px;
-  padding-top: 4px;
+  width: 150px;
+  padding-top: 3px;
   font-size: 9pt;
   color: var(--qd-muted);
 }
@@ -829,12 +847,12 @@
 }
 
 /*
- * The 38mm top margin leaves room for the letterhead, which is a fixed element
- * (the PDF header template added in main/ipc/documents.ts) on every page.
+ * Top margin leaves room for the letterhead (PDF header template on export,
+ * position:fixed copy on Print / browser print).
  */
 @page {
   size: A4;
-  margin: 38mm 10mm 12mm;
+  margin: 40mm 10mm 12mm;
 }
 
 @media print {
@@ -896,8 +914,26 @@
     min-height: 245mm;
   }
 
+  .qd-print-letterhead {
+    display: none;
+  }
+
+  .qd-layout-print .qd-print-letterhead,
+  .qd-layout-preview .qd-print-letterhead {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 10mm;
+    right: 10mm;
+    z-index: 5;
+  }
+
+  .qd-layout-export .qd-print-letterhead {
+    display: none !important;
+  }
+
   .qd-tnc {
-    page-break-before: always;
+    page-break-before: auto;
   }
 
   .qd-category-row {
@@ -917,8 +953,7 @@
   }
 
   .qd-summary,
-  .qd-billing-terms,
-  .qd-footer {
+  .qd-signature {
     break-inside: avoid;
     page-break-inside: avoid;
   }

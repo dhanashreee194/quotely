@@ -4,6 +4,7 @@ import { roundMoney } from '../../../shared/calc'
 import {
   INSTALLATION_RATE_PER_SQFT,
   isInstallationChargeName,
+  isTransportChargeName,
   isQuotationNoteField,
   kitchenGroupLabel,
   PRODUCT_SUBTYPES,
@@ -17,11 +18,14 @@ import {
   BILLING_TABLE_TERMS,
   MODULAR_KITCHEN_TERMS
 } from './silexDocContent'
+import SilexContactDetails from './SilexContactDetails'
 import SilexLetterhead from './SilexLetterhead'
 import './QuotationDocument.css'
 
 type Props = {
   model: QuotationDocumentModel
+  /** Preview uses in-flow letterhead; print repeats it via CSS; export uses the PDF header template. */
+  layoutMode?: 'preview' | 'export' | 'print'
 }
 
 type ItemGroup = {
@@ -48,10 +52,6 @@ function formatDate(iso: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return iso
   const [y, m, d] = day.split('-')
   return `${d}/${m}/${y}`
-}
-
-function isTransportChargeName(name: string): boolean {
-  return /transport/i.test(name)
 }
 
 function summaryLabel(text: React.ReactNode, iconSrc?: string | null): React.JSX.Element {
@@ -190,7 +190,10 @@ function groupItems(items: QuotationItem[]): ItemGroup[] {
   return groups
 }
 
-export default function QuotationDocument({ model }: Props): React.JSX.Element {
+export default function QuotationDocument({
+  model,
+  layoutMode = 'preview'
+}: Props): React.JSX.Element {
   const {
     quotation,
     company,
@@ -223,13 +226,6 @@ export default function QuotationDocument({ model }: Props): React.JSX.Element {
       !isQuotationNoteField(field.fieldKey, field.label) &&
       field.value !== '—'
   )
-
-  const companyLines = [
-    company?.address,
-    [company?.phone, company?.email].filter(Boolean).join(' · ') || null,
-    company?.website,
-    company?.panNumber ? `PAN: ${company.panNumber}` : null
-  ].filter(Boolean) as string[]
 
   const customerAddress = customer?.billingAddress || customer?.address || null
   const groups = groupItems(quotation.items)
@@ -300,14 +296,17 @@ export default function QuotationDocument({ model }: Props): React.JSX.Element {
       </div>
       <div className="qd-cover-company">
         <strong>{companyName}</strong>
-        {companyLines.length > 0 && <div>{companyLines.join(' · ')}</div>}
+        <SilexContactDetails layout="footer" />
       </div>
       <div className="qd-cover-tagline">Innovative Concept | Quality Product | Fair Price</div>
     </footer>
   )
 
   return (
-    <div className="qd-root">
+    <div className={`qd-root qd-layout-${layoutMode}`}>
+      <div className="qd-print-letterhead" aria-hidden>
+        {letterhead}
+      </div>
       <div className="qd-print-watermark" aria-hidden>
         <span className="qd-watermark-text">{watermarkText}</span>
       </div>
@@ -560,27 +559,26 @@ export default function QuotationDocument({ model }: Props): React.JSX.Element {
             </tbody>
           </table>
 
-          {(printedNotes.length > 0 || quotation.notesCustomer) && (
-            <section className="qd-notes">
-              <h2>Notes</h2>
-              {printedNotes.map((field) => (
-                <p className="qd-muted" key={field.fieldKey}>
-                  {field.value}
-                </p>
-              ))}
-              {quotation.notesCustomer && <p className="qd-muted">{quotation.notesCustomer}</p>}
-            </section>
-          )}
-        </div>
-
-        <footer className="qd-footer">
-          <div className="qd-signature">
-            {signatureDataUrl && <img src={signatureDataUrl} alt="" />}
-            <div className="qd-sign-line">
-              {company?.authorizedSignatory || 'Authorized signatory'}
+          <div className="qd-close">
+            {(printedNotes.length > 0 || quotation.notesCustomer) && (
+              <section className="qd-notes">
+                <h2>Notes</h2>
+                {printedNotes.map((field) => (
+                  <p className="qd-muted" key={field.fieldKey}>
+                    {field.value}
+                  </p>
+                ))}
+                {quotation.notesCustomer && <p className="qd-muted">{quotation.notesCustomer}</p>}
+              </section>
+            )}
+            <div className="qd-signature">
+              {signatureDataUrl && <img src={signatureDataUrl} alt="" />}
+              <div className="qd-sign-line">
+                {company?.authorizedSignatory || 'Authorized signatory'}
+              </div>
             </div>
           </div>
-        </footer>
+        </div>
       </article>
 
       {/* Terms & Conditions pages (from the company T&C document) */}

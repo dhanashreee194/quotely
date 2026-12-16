@@ -204,7 +204,12 @@ export default function QuotationPreviewPage(): React.JSX.Element {
         </Alert>
       )}
 
-      {model && <QuotationDocument model={model} />}
+      {model && (
+        <QuotationDocument
+          model={model}
+          layoutMode={mode === 'export' || mode === 'print' ? mode : 'preview'}
+        />
+      )}
     </div>
   )
 }

@@ -88,6 +88,29 @@ function parseQtyInput(raw: string): number | null {
   return Number.isFinite(next) ? Math.max(0, next) : null
 }
 
+function handleQtyRateEnterKey(
+  event: React.KeyboardEvent<HTMLInputElement>,
+  rowCount: number
+): void {
+  if (event.key !== 'Enter') return
+  event.preventDefault()
+  event.stopPropagation()
+  const input = event.currentTarget
+  const field = input.dataset.field
+  const rowIndex = Number(input.dataset.rowIndex)
+  if ((field !== 'qty' && field !== 'rate') || !Number.isInteger(rowIndex)) return
+  const nextIndex = rowIndex + (event.shiftKey ? -1 : 1)
+  if (nextIndex < 0 || nextIndex >= rowCount) return
+  const next = document.querySelector<HTMLInputElement>(
+    `input[data-field="${field}"][data-row-index="${nextIndex}"]`
+  )
+  if (!next) return
+  next.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  next.focus()
+  next.select()
+  window.setTimeout(() => next.select(), 0)
+}
+
 /** Small clickable image thumbnail used inside the document table. */
 function ItemThumb({
   path,
@@ -1288,6 +1311,8 @@ export default function QuotationEditorPage(): React.JSX.Element {
                           type="text"
                           inputMode="decimal"
                           aria-label="Quantity"
+                          data-field="qty"
+                          data-row-index={index}
                           value={
                             qtyDrafts[item.key] ?? (item.qty === 0 ? '' : String(item.qty))
                           }
@@ -1311,6 +1336,7 @@ export default function QuotationEditorPage(): React.JSX.Element {
                               return next
                             })
                           }}
+                          onKeyDown={(event) => handleQtyRateEnterKey(event, items.length)}
                         />
                       </td>
                       <td>
@@ -1333,10 +1359,14 @@ export default function QuotationEditorPage(): React.JSX.Element {
                         <input
                           type="number"
                           min={0}
+                          aria-label="Rate"
+                          data-field="rate"
+                          data-row-index={index}
                           value={item.rate}
                           onChange={(event) =>
                             updateItem(item.key, { rate: Number(event.target.value) })
                           }
+                          onKeyDown={(event) => handleQtyRateEnterKey(event, items.length)}
                         />
                       </td>
                       <td className="qe-num">

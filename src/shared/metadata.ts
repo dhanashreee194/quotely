@@ -406,6 +406,23 @@ export function isInstallationChargeName(name: string): boolean {
   return /^installation\b/i.test(name.trim())
 }
 
+/**
+ * Vehicle/tempo icon: Transport, Transportation, Transportation charges,
+ * and close misspellings such as Trasnport. Does not match Installation.
+ */
+export function isTransportChargeName(name: string): boolean {
+  const compact = name.trim().toLowerCase().replace(/[^a-z]/g, '')
+  if (!compact || compact.startsWith('install')) return false
+  return (
+    compact.includes('transport') ||
+    compact.includes('trasnport') ||
+    compact.includes('transportaion') ||
+    compact.includes('vechicle') ||
+    compact.includes('vehicle') ||
+    compact.includes('tempo')
+  )
+}
+
 /** Shutter areas measured in square feet (1st category). Cabinets and accessories are excluded. */
 export function isPlySquareFootLine(
   itemCode: string | undefined,
