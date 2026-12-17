@@ -24,6 +24,19 @@ function toSessionUser(row: UserRow): SessionUser {
 /** Seed the six default designer/admin accounts (idempotent). */
 export function seedDefaultUsers(): void {
   const db = getDatabase()
+  const misspelledDarmesh = db.select().from(users).where(eq(users.username, 'darmesh')).get()
+  const dharmesh = db.select().from(users).where(eq(users.username, 'dharmesh')).get()
+  if (misspelledDarmesh && !dharmesh) {
+    db.update(users)
+      .set({
+        username: 'dharmesh',
+        displayName: 'Dharmesh Borse',
+        passwordHash: hashPassword('dharmesh', defaultUserPassword('dharmesh'))
+      })
+      .where(eq(users.id, misspelledDarmesh.id))
+      .run()
+  }
+
   const existing = db.select({ username: users.username }).from(users).all()
   const usernames = new Set(existing.map((row) => row.username))
   const timestamp = new Date().toISOString()

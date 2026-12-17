@@ -600,7 +600,7 @@ export const DEFAULT_USERS: Array<{
   { username: 'gayatri', displayName: 'Gayatri Gosavi', quotePrefix: 'SKA', isAdmin: false },
   { username: 'snehal', displayName: 'Snehal Jadhav', quotePrefix: 'SKB', isAdmin: false },
   { username: 'sakshi', displayName: 'Sakshi Pagar', quotePrefix: 'SKC', isAdmin: false },
-  { username: 'darmesh', displayName: 'Darmesh Borse', quotePrefix: 'SKD', isAdmin: false },
+  { username: 'dharmesh', displayName: 'Dharmesh Borse', quotePrefix: 'SKD', isAdmin: false },
   { username: 'sayali', displayName: 'Sayali Khairnar', quotePrefix: 'SKE', isAdmin: false },
   { username: 'admin', displayName: 'Admin', quotePrefix: 'SKF', isAdmin: true }
 ]
