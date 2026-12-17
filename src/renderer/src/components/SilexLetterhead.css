@@ -137,6 +137,13 @@
 
 .silex-contact-footer {
   margin-top: 4px;
+  text-align: center;
+}
+
+.silex-contact-footer .silex-contact-row {
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 2px 16px;
 }
 
 .silex-contact-address {

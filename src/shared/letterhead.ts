@@ -8,14 +8,14 @@ export const SILEX_LETTERHEAD_TAGLINE =
 export const SILEX_LETTERHEAD_ACCENT = '#8c2f7c'
 
 export const SILEX_LETTERHEAD_ADDRESS_LINE_1 =
-  '8, 9 & 10, SHOWROOM – DHARMBHAKTI COMPLEX, OPP. BURKULE LAWNS,'
+  '3, 8, 9 & 10, SHOWROOM – DHARMBHAKTI COMPLEX, OPP. BURKULE LAWNS,'
 
 export const SILEX_LETTERHEAD_ADDRESS_LINE_2 =
   'AMBAD LINK ROAD, NEAR SYMBIOSIS COLLEGE, NASHIK 422009'
 
 /** Title-case address used in the About-page footer. */
 export const SILEX_FOOTER_ADDRESS =
-  '8, 9 & 10, Showroom, Dharmbhakti Complex, Opp. Burkule Lawns, Ambad Link Road, Near Symbiosis College, Nashik 422 009'
+  '3, 8, 9 & 10, Showroom, Dharmbhakti Complex, Opp. Burkule Lawns, Ambad Link Road, Near Symbiosis College, Nashik 422 009'
 
 export const SILEX_LETTERHEAD_WEBSITE_HREF = 'https://www.silexkitchen.com'
 

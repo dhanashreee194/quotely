@@ -67,8 +67,8 @@ export default function SilexContactDetails({ layout }: { layout: Layout }): Rea
       <div className="silex-contact-row">
         {phones}
         {website}
+        {email}
       </div>
-      <div className="silex-contact-row">{email}</div>
     </div>
   )
 }

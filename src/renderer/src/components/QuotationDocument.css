@@ -750,6 +750,14 @@
   margin: 0 0 6px;
 }
 
+.qd-notes-text {
+  margin: 0 0 4px;
+  color: #c62828;
+  font-weight: 600;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 .qd-print-letterhead {
   display: none;
 }

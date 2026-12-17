@@ -564,11 +564,13 @@ export default function QuotationDocument({
               <section className="qd-notes">
                 <h2>Notes</h2>
                 {printedNotes.map((field) => (
-                  <p className="qd-muted" key={field.fieldKey}>
+                  <p className="qd-notes-text" key={field.fieldKey}>
                     {field.value}
                   </p>
                 ))}
-                {quotation.notesCustomer && <p className="qd-muted">{quotation.notesCustomer}</p>}
+                {quotation.notesCustomer && (
+                  <p className="qd-notes-text">{quotation.notesCustomer}</p>
+                )}
               </section>
             )}
             <div className="qd-signature">
