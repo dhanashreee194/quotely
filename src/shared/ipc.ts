@@ -69,6 +69,8 @@ export const IpcChannels = {
   quotationsDuplicate: 'quotations:duplicate',
   quotationsRevise: 'quotations:revise',
   quotationsRestore: 'quotations:restore',
+  quotationsImport: 'quotations:import',
+  quotationsExportFile: 'quotations:exportFile',
   numberingGet: 'numbering:get',
   numberingUpdate: 'numbering:update',
   numberingPeek: 'numbering:peek',

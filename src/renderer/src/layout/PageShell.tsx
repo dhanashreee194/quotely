@@ -31,17 +31,9 @@ export default function PageShell({
       }}
     >
       <Stack spacing={2.5}>
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={1.5}
-          sx={{
-            justifyContent: 'space-between',
-            alignItems: { xs: 'stretch', sm: 'flex-start' },
-            gap: 1.5
-          }}
-        >
-          <Box sx={{ minWidth: 0, flex: '1 1 auto' }}>
-            <Typography variant="h4" sx={{ wordBreak: 'break-word' }}>
+        <Stack spacing={1.5}>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="h4" component="h1" sx={{ wordBreak: 'normal' }}>
               {title}
             </Typography>
             {subtitle ? (
@@ -56,10 +48,11 @@ export default function PageShell({
               spacing={1}
               useFlexGap
               sx={{
-                flexWrap: 'wrap',
+                flexWrap: 'nowrap',
                 alignItems: 'center',
-                justifyContent: { xs: 'flex-start', sm: 'flex-end' },
-                flexShrink: 0
+                justifyContent: 'flex-start',
+                overflowX: 'auto',
+                '& > *': { flexShrink: 0 }
               }}
             >
               {actions}

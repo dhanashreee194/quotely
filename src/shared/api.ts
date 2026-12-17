@@ -5,6 +5,7 @@ import type {
   BackupCreateResult,
   BackupRestoreResult,
   CsvExportKind,
+  QuotationImportResult,
   QuotationListFilters
 } from './dataManagement'
 import type { QuotationDocumentModel } from './document'
@@ -134,6 +135,8 @@ export type QuotationsApi = {
   duplicate: (id: number) => Promise<QuotationBundle>
   revise: (id: number) => Promise<QuotationBundle>
   restore: (id: number) => Promise<QuotationBundle>
+  importFiles: () => Promise<QuotationImportResult | null>
+  exportFile: (quotationId?: number) => Promise<string | null>
 }
 
 export type BackupApi = {

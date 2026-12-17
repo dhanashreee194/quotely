@@ -332,6 +332,76 @@ async function insertQuotationWithNumber(
   throw new Error('Failed to allocate a unique quotation number')
 }
 
+export async function insertImportedQuotation(
+  data: QuotationInput,
+  extras: {
+    preferredNumber: string
+    revisionNumber?: number
+    status?: QuotationStatus
+  }
+): Promise<{ id: number; quotationNumber: string; keptOriginalNumber: boolean }> {
+  const preferred = extras.preferredNumber.trim()
+  if (!preferred) {
+    const id = await insertQuotationWithNumber(data, {
+      status: extras.status ?? data.status ?? 'Draft',
+      revisionNumber: extras.revisionNumber ?? 0
+    })
+    const bundle = loadBundle(id)
+    if (!bundle) throw new Error('Failed to import quotation')
+    return { id, quotationNumber: bundle.quotationNumber, keptOriginalNumber: false }
+  }
+
+  const db = getDatabase()
+  const taken = db
+    .select({ id: quotations.id })
+    .from(quotations)
+    .where(eq(quotations.quotationNumber, preferred))
+    .get()
+
+  if (!taken) {
+    const customValues = data.customValues ?? []
+    const items = data.items ?? []
+    const charges = data.charges ?? []
+    assertCustomValues(customValues)
+    const totals = computeTotals(items, charges, data.discountTotal ?? 0)
+    const timestamp = now()
+    const sessionUser = currentSessionUser()
+    const result = db
+      .insert(quotations)
+      .values({
+        quotationNumber: preferred,
+        date: data.date,
+        customerId: data.customerId,
+        templateId: data.templateId,
+        status: extras.status ?? data.status ?? 'Draft',
+        currency: data.currency ?? 'INR',
+        subtotal: totals.subtotal,
+        discountTotal: totals.discountTotal,
+        taxTotal: totals.taxTotal,
+        grandTotal: totals.grandTotal,
+        notesInternal: emptyToNull(data.notesInternal),
+        notesCustomer: emptyToNull(data.notesCustomer),
+        parentQuotationId: null,
+        revisionNumber: extras.revisionNumber ?? 0,
+        createdBy: sessionUser?.displayName ?? null,
+        createdAt: timestamp,
+        updatedAt: timestamp
+      })
+      .run()
+    const id = Number(result.lastInsertRowid)
+    replaceChildren(id, customValues, items, charges, totals)
+    return { id, quotationNumber: preferred, keptOriginalNumber: true }
+  }
+
+  const id = await insertQuotationWithNumber(data, {
+    status: extras.status ?? data.status ?? 'Draft',
+    revisionNumber: extras.revisionNumber ?? 0
+  })
+  const bundle = loadBundle(id)
+  if (!bundle) throw new Error('Failed to import quotation')
+  return { id, quotationNumber: bundle.quotationNumber, keptOriginalNumber: false }
+}
+
 export async function listQuotations(
   filters: QuotationListFilters | string = {}
 ): Promise<QuotationListItem[]> {

@@ -43,6 +43,7 @@ export type AuditAction =
   | 'backup'
   | 'restore'
   | 'duplicate'
+  | 'import'
 
 export type AuditEntityType =
   | 'quotation'
@@ -69,3 +70,16 @@ export type AuditLogFilters = {
 }
 
 export type CsvExportKind = 'quotations' | 'customers' | 'products'
+
+export type QuotationImportRowResult = {
+  sourceNumber: string
+  quotationNumber: string
+  quotationId: number
+  keptOriginalNumber: boolean
+}
+
+export type QuotationImportResult = {
+  imported: QuotationImportRowResult[]
+  skipped: string[]
+  warnings: string[]
+}

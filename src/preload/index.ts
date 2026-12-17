@@ -87,7 +87,9 @@ const api: QuotelyApi = {
     setStatus: (id, status) => ipcRenderer.invoke(IpcChannels.quotationsSetStatus, id, status),
     duplicate: (id) => ipcRenderer.invoke(IpcChannels.quotationsDuplicate, id),
     revise: (id) => ipcRenderer.invoke(IpcChannels.quotationsRevise, id),
-    restore: (id) => ipcRenderer.invoke(IpcChannels.quotationsRestore, id)
+    restore: (id) => ipcRenderer.invoke(IpcChannels.quotationsRestore, id),
+    importFiles: () => ipcRenderer.invoke(IpcChannels.quotationsImport),
+    exportFile: (quotationId) => ipcRenderer.invoke(IpcChannels.quotationsExportFile, quotationId)
   },
   numbering: {
     get: () => ipcRenderer.invoke(IpcChannels.numberingGet),

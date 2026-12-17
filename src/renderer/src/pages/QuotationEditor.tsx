@@ -925,6 +925,20 @@ export default function QuotationEditorPage(): React.JSX.Element {
               </Button>
               <Button
                 variant="outlined"
+                startIcon={<FileDownloadOutlinedIcon />}
+                disabled={saving}
+                onClick={() => {
+                  void window.api.quotations
+                    .exportFile(editingId)
+                    .catch((err: unknown) =>
+                      setError(err instanceof Error ? err.message : 'Export failed')
+                    )
+                }}
+              >
+                Export quotation file
+              </Button>
+              <Button
+                variant="outlined"
                 startIcon={<PrintIcon />}
                 disabled={saving}
                 onClick={() => {

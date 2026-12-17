@@ -22,6 +22,9 @@ export function installE2eDialogHooks(): void {
     if (/backup/i.test(title) && process.env.QUOTELY_E2E_BACKUP_PATH) {
       filePath = process.env.QUOTELY_E2E_BACKUP_PATH
     }
+    if (/quotation file/i.test(title) && process.env.QUOTELY_E2E_SAVE_PATH) {
+      filePath = process.env.QUOTELY_E2E_SAVE_PATH
+    }
 
     if (!filePath) {
       return { canceled: true }

@@ -71,6 +71,7 @@ import {
 import { listAuditActions, listAuditLog } from './audit'
 import { createBackup, pickBackupFile, restoreBackup } from './backup'
 import { exportCsv, exportQuotationCsv } from './csvExport'
+import { exportQuotationsFile, importQuotationsFromFiles } from './quotationImport'
 import { getDashboardSummary } from './dashboard'
 import {
   exportQuotationPdf,
@@ -237,6 +238,10 @@ export function registerIpcHandlers(): void {
   ipcMain.handle(IpcChannels.quotationsDuplicate, (_event, id: number) => duplicateQuotation(id))
   ipcMain.handle(IpcChannels.quotationsRevise, (_event, id: number) => reviseQuotation(id))
   ipcMain.handle(IpcChannels.quotationsRestore, (_event, id: number) => restoreQuotation(id))
+  ipcMain.handle(IpcChannels.quotationsImport, () => importQuotationsFromFiles())
+  ipcMain.handle(IpcChannels.quotationsExportFile, (_event, quotationId?: number) =>
+    exportQuotationsFile(quotationId)
+  )
 
   ipcMain.handle(IpcChannels.numberingGet, () => getNumberingConfig())
   ipcMain.handle(IpcChannels.numberingUpdate, (_event, patch: Partial<NumberingConfig>) =>

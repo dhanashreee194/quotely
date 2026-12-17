@@ -24,6 +24,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
+import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined'
 import HistoryIcon from '@mui/icons-material/History'
 import RestoreFromTrashOutlinedIcon from '@mui/icons-material/RestoreFromTrashOutlined'
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf'
@@ -81,6 +82,7 @@ export default function QuotationsPage(): React.JSX.Element {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [salesPersons, setSalesPersons] = useState<string[]>([])
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [showBin, setShowBin] = useState(false)
   const [debouncedSearch, setDebouncedSearch] = useState(search)
   const [debouncedSalesPerson, setDebouncedSalesPerson] = useState(salesPerson)
@@ -139,7 +141,7 @@ export default function QuotationsPage(): React.JSX.Element {
       subtitle={
         showBin
           ? 'Restore a deleted quotation to move it back into your active list.'
-          : 'Create, finalize, duplicate, and revise customer quotations. Revisions keep the same quote number.'
+          : 'Create, import, finalize, duplicate, and revise customer quotations. Revisions keep the same quote number.'
       }
       actions={
         <>
@@ -149,6 +151,51 @@ export default function QuotationsPage(): React.JSX.Element {
             onClick={() => setShowBin((open) => !open)}
           >
             {showBin ? 'Back to quotations' : 'Restore deleted'}
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<FileUploadOutlinedIcon />}
+            onClick={() => {
+              setError('')
+              setNotice('')
+              void window.api.quotations
+                .importFiles()
+                .then(async (result) => {
+                  if (!result) return
+                  await load()
+                  const names = result.imported.map((row) =>
+                    row.keptOriginalNumber
+                      ? row.quotationNumber
+                      : `${row.sourceNumber} → ${row.quotationNumber}`
+                  )
+                  const parts = [
+                    result.imported.length
+                      ? `Imported ${result.imported.length} quotation${result.imported.length === 1 ? '' : 's'}${names.length ? `: ${names.join(', ')}` : ''}.`
+                      : 'No quotations were imported.',
+                    result.skipped.length ? `Skipped: ${result.skipped.join('; ')}` : '',
+                    result.warnings.length ? result.warnings.join(' ') : ''
+                  ].filter(Boolean)
+                  setNotice(parts.join(' '))
+                })
+                .catch((err: unknown) =>
+                  setError(err instanceof Error ? err.message : 'Import failed')
+                )
+            }}
+          >
+            Import
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<FileDownloadOutlinedIcon />}
+            onClick={() => {
+              void window.api.quotations
+                .exportFile()
+                .catch((err: unknown) =>
+                  setError(err instanceof Error ? err.message : 'Export failed')
+                )
+            }}
+          >
+            Export quotations file
           </Button>
           <Button
             variant="outlined"
@@ -274,6 +321,11 @@ export default function QuotationsPage(): React.JSX.Element {
       </Paper>
 
       {error && <Alert severity="error">{error}</Alert>}
+      {notice && (
+        <Alert severity="success" onClose={() => setNotice('')}>
+          {notice}
+        </Alert>
+      )}
 
       <TableContainer sx={{ overflowX: 'auto', width: '100%' }}>
         <Table size="small" sx={{ minWidth: showSecondaryCols ? 1040 : 800 }}>
