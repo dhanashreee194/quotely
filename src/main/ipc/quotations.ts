@@ -35,7 +35,16 @@ function assertQuotationId(id: number): void {
   }
 }
 
-const SALES_PERSON_FIELD_KEYS = ['salesExecutive', 'designerName'] as const
+const SALES_PERSON_FIELD_KEYS = [
+  'salesExecutive',
+  'salesPerson',
+  'salesperson',
+  'sales_executive',
+  'designerName',
+  'designer',
+  'designPerson',
+  'design_person'
+] as const
 
 type SalesRepFields = {
   salesExecutive: string | null
@@ -81,8 +90,13 @@ export function loadSalesRepFields(quotationIds: number[]): Map<number, SalesRep
   for (const row of rows) {
     const current = byId.get(row.quotationId) ?? { salesExecutive: null, designerName: null }
     const value = row.value?.trim() || null
-    if (row.fieldKey === 'salesExecutive') current.salesExecutive = value
-    if (row.fieldKey === 'designerName') current.designerName = value
+    const key = row.fieldKey.replace(/[\s_-]/g, '').toLowerCase()
+    if (key === 'salesexecutive' || key === 'salesperson' || key === 'sales') {
+      current.salesExecutive = value
+    }
+    if (key === 'designername' || key === 'designer' || key === 'designperson') {
+      current.designerName = value
+    }
     byId.set(row.quotationId, current)
   }
   return byId

@@ -30,6 +30,59 @@ function toCsv(headers: string[], rows: unknown[][]): string {
   return `${lines.join('\n')}\n`
 }
 
+const QUOTATION_CSV_HEADERS = [
+  'quotationNumber',
+  'revision',
+  'date',
+  'customer',
+  'salesExecutive',
+  'designerName',
+  'template',
+  'status',
+  'currency',
+  'category',
+  'description',
+  'subtype',
+  'qty',
+  'unit',
+  'rate',
+  'lineAmount',
+  'subtotal',
+  'discountTotal',
+  'grandTotal',
+  'notes'
+]
+
+function displayPerson(value: string | null | undefined): string {
+  const trimmed = value?.trim() ?? ''
+  if (!trimmed || trimmed === '—') return ''
+  return trimmed
+}
+
+function quoteHeaderCells(input: {
+  quotationNumber: string
+  revisionNumber: number
+  date: string
+  customerName: string | null
+  salesExecutive: string | null | undefined
+  designerName: string | null | undefined
+  templateName: string | null
+  status: string
+  currency: string
+}): unknown[] {
+  return [
+    input.quotationNumber,
+    input.revisionNumber,
+    input.date,
+    input.customerName,
+    displayPerson(input.salesExecutive),
+    displayPerson(input.designerName),
+    input.templateName,
+    input.status,
+    input.currency
+  ]
+}
+
 function defaultFilename(kind: CsvExportKind): string {
   const day = new Date().toISOString().slice(0, 10)
   return `Quotely_${kind}_${day}.csv`
@@ -67,43 +120,22 @@ export async function exportCsv(kind: CsvExportKind): Promise<string | null> {
 
     const salesByQuote = loadSalesRepFields(rows.map((row) => row.quotation.id))
 
-    const headers = [
-      'quotationNumber',
-      'revision',
-      'date',
-      'customer',
-      'salesExecutive',
-      'designerName',
-      'template',
-      'status',
-      'currency',
-      'category',
-      'description',
-      'subtype',
-      'qty',
-      'unit',
-      'rate',
-      'lineAmount',
-      'subtotal',
-      'discountTotal',
-      'grandTotal',
-      'notes'
-    ]
+    const headers = QUOTATION_CSV_HEADERS
     const csvRows: unknown[][] = []
     for (const row of rows) {
       const items = itemsByQuote.get(row.quotation.id) ?? []
       const sales = salesByQuote.get(row.quotation.id)
-      const quoteCells = [
-        row.quotation.quotationNumber,
-        row.quotation.revisionNumber,
-        row.quotation.date,
-        row.customerName,
-        sales?.salesExecutive ?? '',
-        sales?.designerName ?? '',
-        row.templateName,
-        row.quotation.status,
-        row.quotation.currency
-      ]
+      const quoteCells = quoteHeaderCells({
+        quotationNumber: row.quotation.quotationNumber,
+        revisionNumber: row.quotation.revisionNumber,
+        date: row.quotation.date,
+        customerName: row.customerName,
+        salesExecutive: displayPerson(sales?.salesExecutive) || row.quotation.createdBy,
+        designerName: displayPerson(sales?.designerName),
+        templateName: row.templateName,
+        status: row.quotation.status,
+        currency: row.quotation.currency
+      })
       const totals = [
         row.quotation.subtotal,
         row.quotation.discountTotal,
@@ -237,35 +269,19 @@ export async function exportQuotationCsv(quotationId: number): Promise<string | 
     .orderBy(asc(quotationItems.displayOrder))
     .all()
 
-  const headers = [
-    'quotationNumber',
-    'revision',
-    'date',
-    'customer',
-    'template',
-    'status',
-    'currency',
-    'category',
-    'description',
-    'subtype',
-    'qty',
-    'unit',
-    'rate',
-    'lineAmount',
-    'subtotal',
-    'discountTotal',
-    'grandTotal',
-    'notes'
-  ]
-  const quoteCells = [
-    row.quotation.quotationNumber,
-    row.quotation.revisionNumber,
-    row.quotation.date,
-    row.customerName,
-    row.templateName,
-    row.quotation.status,
-    row.quotation.currency
-  ]
+  const sales = loadSalesRepFields([quotationId]).get(quotationId)
+  const headers = QUOTATION_CSV_HEADERS
+  const quoteCells = quoteHeaderCells({
+    quotationNumber: row.quotation.quotationNumber,
+    revisionNumber: row.quotation.revisionNumber,
+    date: row.quotation.date,
+    customerName: row.customerName,
+    salesExecutive: displayPerson(sales?.salesExecutive) || row.quotation.createdBy,
+    designerName: displayPerson(sales?.designerName),
+    templateName: row.templateName,
+    status: row.quotation.status,
+    currency: row.quotation.currency
+  })
   const totals = [
     row.quotation.subtotal,
     row.quotation.discountTotal,

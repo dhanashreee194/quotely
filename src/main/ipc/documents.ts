@@ -219,7 +219,8 @@ async function openHiddenDocumentWindow(
   const win = new BrowserWindow({
     width: 900,
     height: 1200,
-    show: false,
+    show: mode === 'print',
+    skipTaskbar: mode === 'print',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
@@ -305,11 +306,15 @@ export async function printQuotation(quotationId: number): Promise<boolean> {
 
   const win = await openHiddenDocumentWindow(quotationId, 'print')
   try {
+    if (win.isMinimized()) win.restore()
+    win.showInactive()
     return await new Promise<boolean>((resolve, reject) => {
       win.webContents.print(
         {
           silent: false,
           printBackground: true,
+          color: true,
+          copies: 1,
           pageSize: 'A4'
         },
         (success, failureReason) => {
